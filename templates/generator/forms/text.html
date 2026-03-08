@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="qr-page">
+  <div class="qr-layout">
+
+    <!-- ── LEFT: Form ── -->
+    <div class="qr-panel">
+      <h2 class="qr-panel-title">Create Text QR</h2>
+      <p class="qr-panel-sub">Type your content and watch your QR build in real time.</p>
+
+      <div class="qr-form">
+
+        <div class="form-field">
+          <label>Your Text or URL</label>
+          <textarea
+            id="qrInput"
+            placeholder="https://example.com or any text..."
+            rows="4"
+          ></textarea>
+        </div>
+
+        <div class="form-field">
+          <label>Logo <span class="optional-badge">Optional</span></label>
+          <div class="logo-drop-zone" id="dropZone">
+            <input type="file" id="logoInput" accept="image/*">
+            <div class="logo-drop-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <p id="dropText">Drag & Drop logo here</p>
+            <span id="dropSub">or click to browse · PNG, JPG, SVG</span>
+          </div>
+        </div>
+
+        <!-- Color pickers -->
+        <div class="color-row">
+
+          <div class="color-field">
+            <label>QR Color</label>
+            <div class="color-input-wrap" id="fgWrap" onclick="document.getElementById('fgPicker').click()">
+              <div class="color-swatch" id="fgSwatch" style="background:#000000"></div>
+              <span class="color-hex" id="fgHex">#000000</span>
+              <input type="color" id="fgPicker" value="#000000">
+            </div>
+            <div class="preset-swatches" id="fgPresets">
+              <div class="preset-dot active" data-color="#000000" style="background:#000000" title="Black"></div>
+              <div class="preset-dot" data-color="#1e3a5f" style="background:#1e3a5f" title="Navy"></div>
+              <div class="preset-dot" data-color="#7c3aed" style="background:#7c3aed" title="Purple"></div>
+              <div class="preset-dot" data-color="#b91c1c" style="background:#b91c1c" title="Red"></div>
+              <div class="preset-dot" data-color="#065f46" style="background:#065f46" title="Green"></div>
+              <div class="preset-dot" data-color="#92400e" style="background:#92400e" title="Brown"></div>
+            </div>
+          </div>
+
+          <div class="color-field">
+            <label>Background</label>
+            <div class="color-input-wrap" id="bgWrap" onclick="document.getElementById('bgPicker').click()">
+              <div class="color-swatch" id="bgSwatch" style="background:#ffffff"></div>
+              <span class="color-hex" id="bgHex">#ffffff</span>
+              <input type="color" id="bgPicker" value="#ffffff">
+            </div>
+            <div class="preset-swatches" id="bgPresets">
+              <div class="preset-dot active" data-color="#ffffff" style="background:#ffffff;border-color:#334155" title="White"></div>
+              <div class="preset-dot" data-color="#fef3c7" style="background:#fef3c7" title="Cream"></div>
+              <div class="preset-dot" data-color="#dbeafe" style="background:#dbeafe" title="Light Blue"></div>
+              <div class="preset-dot" data-color="#f0fdf4" style="background:#f0fdf4" title="Mint"></div>
+              <div class="preset-dot" data-color="#fce7f3" style="background:#fce7f3" title="Pink"></div>
+              <div class="preset-dot" data-color="#1e293b" style="background:#1e293b" title="Dark"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Lock notice -->
+        <div class="lock-indicator" id="lockIndicator">
+          <i class="fa-solid fa-lock" style="font-size:12px"></i>
+          QR is locked — click Edit to make changes
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-finish" id="btnFinish" disabled>
+            <i class="fa-solid fa-check" id="btnFinishIcon"></i>
+            <span id="btnFinishText">Finish</span>
+          </button>
+          <button type="button" class="btn-edit" id="btnEdit">
+            <i class="fa-solid fa-pen"></i>
+            Edit
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── RIGHT: Phone Mockup ── -->
+    <div class="phone-preview">
+
+      <div class="phone-shell">
+        <div class="phone-notch"></div>
+
+        <div class="phone-screen">
+          <span class="phone-screen-label">Live Preview</span>
+
+          <div class="qr-placeholder" id="qrPlaceholder">
+            <i class="fa-solid fa-qrcode"></i>
+            <span>Start typing to<br>generate QR</span>
+          </div>
+
+          <div class="qr-preview-wrap" id="qrPreviewWrap" style="display:none">
+            <img id="phoneQrImg" src="" alt="QR Preview">
+          </div>
+
+          <div class="phone-status-dot" id="statusDot"></div>
+        </div>
+
+        <div class="phone-home-bar"></div>
+      </div>
+
+      <!-- Download area — visible after Finish -->
+      <div class="download-area" id="downloadArea">
+        <div class="finished-badge">
+          <i class="fa-solid fa-circle-check"></i> QR Code ready
+        </div>
+        <a id="btnDownload" href="#" download="qrcode.png" class="btn-download">
+          <i class="fa-solid fa-download"></i> Download QR
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const qrInput        = document.getElementById('qrInput');
+  const logoInput      = document.getElementById('logoInput');
+  const dropZone       = document.getElementById('dropZone');
+  const dropText       = document.getElementById('dropText');
+  const dropSub        = document.getElementById('dropSub');
+  const btnFinish      = document.getElementById('btnFinish');
+  const btnFinishIcon  = document.getElementById('btnFinishIcon');
+  const btnFinishText  = document.getElementById('btnFinishText');
+  const btnEdit        = document.getElementById('btnEdit');
+  const lockIndicator  = document.getElementById('lockIndicator');
+  const qrPlaceholder  = document.getElementById('qrPlaceholder');
+  const qrPreviewWrap  = document.getElementById('qrPreviewWrap');
+  const phoneQrImg     = document.getElementById('phoneQrImg');
+  const statusDot      = document.getElementById('statusDot');
+  const downloadArea   = document.getElementById('downloadArea');
+  const btnDownload    = document.getElementById('btnDownload');
+
+  // Color elements
+  const fgPicker = document.getElementById('fgPicker');
+  const bgPicker = document.getElementById('bgPicker');
+  const fgSwatch = document.getElementById('fgSwatch');
+  const bgSwatch = document.getElementById('bgSwatch');
+  const fgHex    = document.getElementById('fgHex');
+  const bgHex    = document.getElementById('bgHex');
+  const fgWrap   = document.getElementById('fgWrap');
+  const bgWrap   = document.getElementById('bgWrap');
+
+  let isLocked      = false;
+  let debounceTimer = null;
+  let currentQrData = null;
+  let isLoading     = false;
+
+  // ── Show QR in phone ──
+  function showQR(src) {
+    phoneQrImg.src = src;
+    currentQrData  = src;
+    qrPlaceholder.style.display = 'none';
+    qrPreviewWrap.style.display = 'block';
+    // Update preview wrapper bg to match QR background color
+    qrPreviewWrap.style.background = bgPicker.value;
+    statusDot.classList.add('active');
+    btnFinish.disabled = false;
+    qrPreviewWrap.classList.remove('pulse');
+    void qrPreviewWrap.offsetWidth;
+    qrPreviewWrap.classList.add('pulse');
+  }
+
+  function clearQR() {
+    qrPlaceholder.style.display = 'flex';
+    qrPreviewWrap.style.display = 'none';
+    statusDot.classList.remove('active');
+    btnFinish.disabled = true;
+    currentQrData = null;
+  }
+
+  function setLoading(state) {
+    isLoading = state;
+    if (state) {
+      btnFinishIcon.className = 'fa-solid fa-spinner fa-spin';
+      btnFinishText.textContent = 'Generating...';
+      btnFinish.disabled = true;
+    } else {
+      btnFinishIcon.className = 'fa-solid fa-check';
+      btnFinishText.textContent = 'Finish';
+      btnFinish.disabled = !currentQrData;
+    }
+  }
+
+  // ── Call Django AJAX endpoint ──
+  async function fetchQR() {
+    const text = qrInput.value.trim();
+    if (!text) { clearQR(); return; }
+
+    setLoading(true);
+
+    const fd = new FormData();
+    fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    fd.append('text', text);
+    fd.append('fg_color', fgPicker.value);
+    fd.append('bg_color', bgPicker.value);
+    if (logoInput.files.length > 0) {
+      fd.append('logo', logoInput.files[0]);
+    }
+
+    try {
+      const res  = await fetch('{% url "qr_preview" %}', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.qr_image) {
+        showQR(data.qr_image);
+      } else {
+        clearQR();
+      }
+    } catch (err) {
+      console.error('QR preview failed:', err);
+      clearQR();
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // ── Live typing ──
+  qrInput.addEventListener('input', () => {
+    if (isLocked) return;
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(fetchQR, 400);
+  });
+
+  // ── Logo upload → regenerate immediately ──
+  logoInput.addEventListener('change', () => {
+    if (logoInput.files.length > 0) {
+      dropZone.classList.add('has-file');
+      dropText.textContent = logoInput.files[0].name;
+      dropSub.textContent  = 'Click to change';
+      dropZone.querySelector('i').className = 'fa-solid fa-circle-check';
+
+      if (!isLocked && qrInput.value.trim()) {
+        clearTimeout(debounceTimer);
+        fetchQR();
+      }
+    }
+  });
+
+  // ── Color picker helpers ──
+  function syncColor(picker, swatch, hexLabel, presetGroup) {
+    const val = picker.value;
+    swatch.style.background = val;
+    hexLabel.textContent = val.toUpperCase();
+    // Update active preset dot
+    presetGroup.querySelectorAll('.preset-dot').forEach(dot => {
+      dot.classList.toggle('active', dot.dataset.color.toLowerCase() === val.toLowerCase());
+    });
+    if (!isLocked && qrInput.value.trim()) {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(fetchQR, 300);
+    }
+  }
+
+  fgPicker.addEventListener('input', () => syncColor(fgPicker, fgSwatch, fgHex, document.getElementById('fgPresets')));
+  bgPicker.addEventListener('input', () => syncColor(bgPicker, bgSwatch, bgHex, document.getElementById('bgPresets')));
+
+  // ── Preset dot clicks ──
+  document.getElementById('fgPresets').addEventListener('click', e => {
+    const dot = e.target.closest('.preset-dot');
+    if (!dot || isLocked) return;
+    fgPicker.value = dot.dataset.color;
+    syncColor(fgPicker, fgSwatch, fgHex, document.getElementById('fgPresets'));
+  });
+
+  document.getElementById('bgPresets').addEventListener('click', e => {
+    const dot = e.target.closest('.preset-dot');
+    if (!dot || isLocked) return;
+    bgPicker.value = dot.dataset.color;
+    syncColor(bgPicker, bgSwatch, bgHex, document.getElementById('bgPresets'));
+  });
+
+  // ── Save to DB via create_qr ──
+  async function saveQR() {
+    const fd = new FormData();
+    fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    fd.append('text',     qrInput.value.trim());
+    fd.append('fg_color', fgPicker.value);
+    fd.append('bg_color', bgPicker.value);
+    if (logoInput.files.length > 0) fd.append('logo', logoInput.files[0]);
+
+    // POST to create_qr which saves to DB + writes audit log
+    await fetch('{% url "create_qr" "text" %}', { method: 'POST', body: fd });
+  }
+
+  // ── Finish ──
+  btnFinish.addEventListener('click', async () => {
+    if (!qrInput.value.trim() || isLoading) return;
+    await fetchQR();   // final live preview render
+
+    // Save to database + trigger audit log
+    await saveQR();
+
+    isLocked = true;
+    qrInput.disabled = true;
+    dropZone.classList.add('disabled');
+    fgWrap.classList.add('disabled');
+    bgWrap.classList.add('disabled');
+    document.getElementById('fgPresets').style.pointerEvents = 'none';
+    document.getElementById('fgPresets').style.opacity = '0.4';
+    document.getElementById('bgPresets').style.pointerEvents = 'none';
+    document.getElementById('bgPresets').style.opacity = '0.4';
+    lockIndicator.classList.add('visible');
+    btnFinish.style.display = 'none';
+    btnEdit.classList.add('visible');
+
+    if (currentQrData) btnDownload.href = currentQrData;
+    downloadArea.classList.add('visible');
+  });
+
+  // ── Edit ──
+  btnEdit.addEventListener('click', () => {
+    isLocked = false;
+    qrInput.disabled = false;
+    dropZone.classList.remove('disabled');
+    fgWrap.classList.remove('disabled');
+    bgWrap.classList.remove('disabled');
+    document.getElementById('fgPresets').style.pointerEvents = '';
+    document.getElementById('fgPresets').style.opacity = '';
+    document.getElementById('bgPresets').style.pointerEvents = '';
+    document.getElementById('bgPresets').style.opacity = '';
+    lockIndicator.classList.remove('visible');
+    btnFinish.style.display = '';
+    btnEdit.classList.remove('visible');
+    downloadArea.classList.remove('visible');
+    qrInput.focus();
+  });
+
+  // ── Drag & drop ──
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length > 0) {
+      const dt = new DataTransfer();
+      dt.items.add(e.dataTransfer.files[0]);
+      logoInput.files = dt.files;
+      logoInput.dispatchEvent(new Event('change'));
+    }
+  });
+</script>
+
+{% endblock %}

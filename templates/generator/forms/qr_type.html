@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+/* ── Page shell ── */
+.select-page {
+  min-height: calc(100vh - 64px);
+  background: #080e1a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  position: relative;
+  overflow: hidden;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* ── Ambient background blobs ── */
+.select-page::before {
+  content: '';
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(34,211,238,0.06) 0%, transparent 70%);
+  top: -100px;
+  left: -100px;
+  pointer-events: none;
+}
+
+.select-page::after {
+  content: '';
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59,130,246,0.05) 0%, transparent 70%);
+  bottom: -80px;
+  right: -80px;
+  pointer-events: none;
+}
+
+/* ── Header ── */
+.select-header {
+  text-align: center;
+  margin-bottom: 56px;
+  position: relative;
+  z-index: 1;
+}
+
+.select-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(34,211,238,0.08);
+  border: 1px solid rgba(34,211,238,0.18);
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #22d3ee;
+  margin-bottom: 20px;
+}
+
+.select-eyebrow i { font-size: 10px; }
+
+.select-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 900;
+  color: #f1f5f9;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  margin: 0 0 14px;
+}
+
+.select-title span {
+  background: linear-gradient(135deg, #22d3ee, #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.select-sub {
+  font-size: 15px;
+  color: #4e6080;
+  font-weight: 300;
+  max-width: 420px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ── Cards grid ── */
+.qr-type-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  width: 100%;
+  max-width: 860px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Individual card ── */
+.qr-type-card {
+  background: #0d1829;
+  border: 1px solid #1a2840;
+  border-radius: 20px;
+  padding: 32px 28px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: cardIn 0.5s ease both;
+}
+
+.qr-type-card:nth-child(1) { animation-delay: 0.05s; }
+.qr-type-card:nth-child(2) { animation-delay: 0.12s; }
+.qr-type-card:nth-child(3) { animation-delay: 0.19s; }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Glow layer — hidden by default, revealed on hover */
+.qr-type-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--card-glow);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.qr-type-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--card-accent);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 0 0 1px var(--card-accent);
+}
+
+.qr-type-card:hover::before { opacity: 1; }
+
+/* Per-card accent colors */
+.qr-type-card.text-card {
+  --card-accent: rgba(34,211,238,0.4);
+  --card-glow: radial-gradient(ellipse at top left, rgba(34,211,238,0.06) 0%, transparent 65%);
+  --icon-color: #22d3ee;
+  --icon-bg: rgba(34,211,238,0.10);
+}
+
+.qr-type-card.wifi-card {
+  --card-accent: rgba(59,130,246,0.4);
+  --card-glow: radial-gradient(ellipse at top left, rgba(59,130,246,0.07) 0%, transparent 65%);
+  --icon-color: #3b82f6;
+  --icon-bg: rgba(59,130,246,0.10);
+}
+
+.qr-type-card.contact-card {
+  --card-accent: rgba(167,139,250,0.4);
+  --card-glow: radial-gradient(ellipse at top left, rgba(167,139,250,0.07) 0%, transparent 65%);
+  --icon-color: #a78bfa;
+  --icon-bg: rgba(167,139,250,0.10);
+}
+
+/* ── Icon box ── */
+.card-icon-wrap {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--icon-bg);
+  border: 1px solid var(--card-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: var(--icon-color);
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.qr-type-card:hover .card-icon-wrap {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+/* ── Card text ── */
+.card-text { display: flex; flex-direction: column; gap: 8px; }
+
+.card-text h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: #e2e8f0;
+  margin: 0;
+  letter-spacing: -0.2px;
+}
+
+.card-text p {
+  font-size: 13px;
+  color: #3b5478;
+  margin: 0;
+  line-height: 1.55;
+  font-weight: 300;
+}
+
+/* ── Arrow indicator ── */
+.card-arrow {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--icon-color);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.qr-type-card:hover .card-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ── Bottom hint ── */
+.select-hint {
+  margin-top: 36px;
+  font-size: 12px;
+  color: #253448;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.select-hint::before,
+.select-hint::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: #1a2535;
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .qr-type-grid {
+    grid-template-columns: 1fr;
+    max-width: 400px;
+  }
+
+  .select-title { font-size: 30px; }
+  .select-header { margin-bottom: 36px; }
+}
+</style>
+
+<div class="select-page">
+
+  <!-- Header -->
+  <div class="select-header">
+    <div class="select-eyebrow">
+      <i class="fas fa-qrcode"></i> QR Generator
+    </div>
+    <h1 class="select-title">What are you<br><span>encoding today?</span></h1>
+    <p class="select-sub">Pick a QR type below. Your code will be ready to download in seconds.</p>
+  </div>
+
+  <!-- Cards -->
+  <div class="qr-type-grid">
+
+    <a class="qr-type-card text-card" href="{% url 'create_qr' 'text' %}">
+      <div class="card-icon-wrap">
+        <i class="fas fa-font"></i>
+      </div>
+      <div class="card-text">
+        <h3>Text or URL QR</h3>
+        <p>Encode any message, link, or plain text into a scannable QR code.</p>
+      </div>
+      <div class="card-arrow">
+        Get started <i class="fas fa-arrow-right"></i>
+      </div>
+    </a>
+
+    <a class="qr-type-card wifi-card" href="{% url 'create_qr' 'wifi' %}">
+      <div class="card-icon-wrap">
+        <i class="fas fa-wifi"></i>
+      </div>
+      <div class="card-text">
+        <h3>WiFi Access</h3>
+        <p>Let guests join your network instantly — no password typing needed.</p>
+      </div>
+      <div class="card-arrow">
+        Get started <i class="fas fa-arrow-right"></i>
+      </div>
+    </a>
+
+    <a class="qr-type-card contact-card" href="{% url 'create_qr' 'personal_info' %}">
+      <div class="card-icon-wrap">
+        <i class="fas fa-address-book"></i>
+      </div>
+      <div class="card-text">
+        <h3>Contact Card</h3>
+        <p>Share your name, phone, email, and company as a digital vCard.</p>
+      </div>
+      <div class="card-arrow">
+        Get started <i class="fas fa-arrow-right"></i>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- Bottom hint -->
+  <div class="select-hint">Choose a type to begin</div>
+
+</div>
+
+{% endblock %}

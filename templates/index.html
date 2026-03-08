@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@300;400;500&display=swap');
+
+.scan-page {
+  min-height: calc(100vh - 64px);
+  background: #080e1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  position: relative;
+  overflow: hidden;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.scan-page::before {
+  content: '';
+  position: absolute;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(34,211,238,0.05) 0%, transparent 70%);
+  top: -80px; left: -80px;
+  pointer-events: none;
+}
+.scan-page::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59,130,246,0.05) 0%, transparent 70%);
+  bottom: -60px; right: -60px;
+  pointer-events: none;
+}
+
+.scan-layout {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 56px;
+  width: 100%;
+  max-width: 940px;
+  position: relative;
+  z-index: 1;
+  align-items: center;
+}
+
+/* ── Left info panel ── */
+.scan-info {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  animation: fadeUp 0.5s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.scan-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(34,211,238,0.08);
+  border: 1px solid rgba(34,211,238,0.18);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #22d3ee;
+  width: fit-content;
+}
+
+.scan-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(28px, 4vw, 46px);
+  font-weight: 900;
+  color: #f1f5f9;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  margin: 0;
+}
+
+.scan-title span {
+  background: linear-gradient(135deg, #22d3ee, #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.scan-desc {
+  font-size: 14px;
+  color: #4e6080;
+  line-height: 1.7;
+  font-weight: 300;
+  max-width: 340px;
+}
+
+.scan-features {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scan-feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.feature-dot {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.feature-dot.cyan   { background: rgba(34,211,238,0.10);  color: #22d3ee; border: 1px solid rgba(34,211,238,0.15); }
+.feature-dot.blue   { background: rgba(59,130,246,0.10);  color: #3b82f6; border: 1px solid rgba(59,130,246,0.15); }
+.feature-dot.purple { background: rgba(167,139,250,0.10); color: #a78bfa; border: 1px solid rgba(167,139,250,0.15); }
+
+/* ── Right scanner card ── */
+.scan-card {
+  background: #0d1829;
+  border: 1px solid #1a2840;
+  border-radius: 24px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: fadeUp 0.5s 0.12s ease both;
+}
+
+/* ── Viewfinder ── */
+.viewfinder-wrap {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #060c18;
+  aspect-ratio: 1 / 1;
+  border: 1px solid #111e30;
+}
+
+#reader { width: 100%; height: 100%; }
+
+/* Corner brackets */
+.vf-corner {
+  position: absolute;
+  width: 26px; height: 26px;
+  border-color: #22d3ee;
+  border-style: solid;
+  z-index: 10;
+  pointer-events: none;
+  border-radius: 3px;
+}
+.vf-corner.tl { top: 10px;    left: 10px;    border-width: 2px 0 0 2px; }
+.vf-corner.tr { top: 10px;    right: 10px;   border-width: 2px 2px 0 0; }
+.vf-corner.bl { bottom: 10px; left: 10px;    border-width: 0 0 2px 2px; }
+.vf-corner.br { bottom: 10px; right: 10px;   border-width: 0 2px 2px 0; }
+
+/* Animated scan line */
+.scan-line {
+  position: absolute;
+  left: 10px; right: 10px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, #22d3ee 40%, #22d3ee 60%, transparent 100%);
+  box-shadow: 0 0 8px #22d3ee88;
+  z-index: 9;
+  top: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.scan-line.active {
+  opacity: 1;
+  animation: scanMove 2.4s ease-in-out infinite;
+}
+
+@keyframes scanMove {
+  0%   { top: 10px; }
+  50%  { top: calc(100% - 12px); }
+  100% { top: 10px; }
+}
+
+/* Placeholder */
+.scanner-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.scanner-placeholder i { font-size: 44px; color: #162030; }
+.scanner-placeholder span { font-size: 11px; color: #162030; letter-spacing: 0.5px; }
+
+/* ── Divider ── */
+.scan-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #1e3050;
+}
+.scan-or::before, .scan-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #1a2535;
+}
+
+/* ── Buttons ── */
+.btn-start {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, #22d3ee, #3b82f6);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: opacity 0.2s, box-shadow 0.2s;
+}
+.btn-start:hover { opacity: 0.88; box-shadow: 0 4px 20px rgba(34,211,238,0.25); }
+.btn-start.active { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.btn-start.active:hover { box-shadow: 0 4px 20px rgba(239,68,68,0.25); }
+
+.btn-upload-img {
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  border: 1px solid #1e2d42;
+  border-radius: 12px;
+  color: #4e6080;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+.btn-upload-img:hover { border-color: #3b82f6; color: #3b82f6; }
+
+/* Inline error/warning */
+.scan-alert {
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.scan-alert.warning { background: rgba(245,158,11,0.08); color: #f59e0b; border: 1px solid rgba(245,158,11,0.2); }
+.scan-alert.error   { background: rgba(239,68,68,0.08);  color: #ef4444;  border: 1px solid rgba(239,68,68,0.2); }
+
+/* ── Responsive ── */
+@media (max-width: 740px) {
+  .scan-layout { grid-template-columns: 1fr; max-width: 400px; gap: 36px; }
+  .scan-info   { text-align: center; align-items: center; }
+  .scan-desc   { max-width: 100%; }
+}
+</style>
+
+<div class="scan-page">
+  <div class="scan-layout">
+
+    <!-- Left: info -->
+    <div class="scan-info">
+      <div class="scan-eyebrow">
+        <i class="fas fa-qrcode"></i> QR Scanner
+      </div>
+      <h1 class="scan-title">Point, scan,<br><span>done.</span></h1>
+      <p class="scan-desc">
+        Use your camera for instant live detection, or upload an image to decode any QR code in seconds.
+      </p>
+      <div class="scan-features">
+        <div class="scan-feature">
+          <div class="feature-dot cyan"><i class="fas fa-camera"></i></div>
+          Live camera scanning with auto-detect
+        </div>
+        <div class="scan-feature">
+          <div class="feature-dot blue"><i class="fas fa-upload"></i></div>
+          Upload any image from your device
+        </div>
+        <div class="scan-feature">
+          <div class="feature-dot purple"><i class="fas fa-link"></i></div>
+          URLs open directly, text is copyable
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: scanner -->
+    <div class="scan-card">
+
+      <div class="viewfinder-wrap" id="viewfinderWrap">
+        <span class="vf-corner tl"></span>
+        <span class="vf-corner tr"></span>
+        <span class="vf-corner bl"></span>
+        <span class="vf-corner br"></span>
+        <div class="scan-line" id="scanLine"></div>
+        <div id="reader"></div>
+      </div>
+
+      <button id="scan-toggle" class="btn-start">
+        <i class="fas fa-play"></i> Start Scanning
+      </button>
+
+      <div class="scan-or">or</div>
+
+      <button id="upload-btn" class="btn-upload-img">
+        <i class="fas fa-upload"></i> Upload Image
+      </button>
+
+      <div id="scan-result"></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Hidden forms -->
+<form id="upload-form" action="{% url 'scan_result' %}" method="POST" enctype="multipart/form-data" style="display:none;">
+  {% csrf_token %}
+  <input type="file" name="qr_image" id="qr-file-input" accept="image/*" onchange="this.form.submit()">
+</form>
+
+<form id="camera-form" action="{% url 'scan_result' %}" method="POST" style="display:none;">
+  {% csrf_token %}
+  <input type="hidden" name="decoded_text" id="camera-decoded-text">
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const readerEl        = document.getElementById("reader");
+  const scanToggle      = document.getElementById("scan-toggle");
+  const resultContainer = document.getElementById("scan-result");
+  const uploadBtn       = document.getElementById("upload-btn");
+  const fileInput       = document.getElementById("qr-file-input");
+  const cameraForm      = document.getElementById("camera-form");
+  const cameraTextField = document.getElementById("camera-decoded-text");
+  const scanLine        = document.getElementById("scanLine");
+
+  let html5QrCode = null;
+  let scanning    = false;
+
+  if (typeof Html5Qrcode === 'undefined') {
+    readerEl.innerHTML = `<div style="padding:20px;text-align:center;color:#ef4444;">
+      <i class="fas fa-exclamation-triangle"></i><br><br>
+      Scanner library failed to load. Please refresh.</div>`;
+    scanToggle.disabled = true;
+    return;
+  }
+
+  function showPlaceholder() {
+    readerEl.innerHTML = `
+      <div class="scanner-placeholder">
+        <i class="fas fa-camera-retro"></i>
+        <span>Camera preview will appear here</span>
+      </div>`;
+    scanLine.classList.remove('active');
+  }
+
+  function onScanSuccess(decodedText) {
+    stopScanner().then(() => {
+      cameraTextField.value = decodedText;
+      cameraForm.submit();
+    });
+  }
+
+  function onScanFailure() {}
+
+  async function startScanner() {
+    readerEl.innerHTML = "";
+    html5QrCode = new Html5Qrcode("reader");
+
+    try {
+      await html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 200 },
+        onScanSuccess,
+        onScanFailure
+      );
+
+      scanToggle.innerHTML = '<i class="fas fa-stop"></i> Stop Scanning';
+      scanToggle.classList.add("active");
+      scanLine.classList.add("active");
+      scanning = true;
+      resultContainer.innerHTML = "";
+
+    } catch (err) {
+      console.error("Camera error:", err);
+      showPlaceholder();
+      const isPerm = err.toString().includes("Permission") || err.toString().includes("NotAllowed");
+      resultContainer.innerHTML = `
+        <div class="scan-alert ${isPerm ? 'warning' : 'error'}">
+          <i class="fas fa-${isPerm ? 'lock' : 'exclamation-circle'}"></i>
+          ${isPerm
+            ? 'Camera permission denied. Allow access in your browser settings.'
+            : 'Could not start camera. Try uploading an image instead.'}
+        </div>`;
+    }
+  }
+
+  async function stopScanner() {
+    if (html5QrCode) {
+      try { await html5QrCode.stop(); await html5QrCode.clear(); } catch(e) {}
+      html5QrCode = null;
+    }
+    showPlaceholder();
+    scanToggle.innerHTML = '<i class="fas fa-play"></i> Start Scanning';
+    scanToggle.classList.remove("active");
+    scanning = false;
+  }
+
+  scanToggle.addEventListener("click", () => scanning ? stopScanner() : startScanner());
+  uploadBtn.addEventListener("click", () => fileInput.click());
+
+  showPlaceholder();
+});
+</script>
+
+{% endblock %}

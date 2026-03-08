@@ -1,0 +1,327 @@
+/* DARK TECH THEME */
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #0f172a;
+    color: #f1f5f9;
+}
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 40px;
+    background-color: #1e293b;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: bold;
+    color: #3b82f6;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #f1f5f9;
+    padding: 8px 14px;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    background-color: #334155;
+}
+
+.nav-links a.active {
+    background: linear-gradient(135deg, #3b82f6, #22d3ee);
+    color: white;
+}
+
+/* MAIN CONTAINER */
+.container {
+    padding: 40px;
+    text-align: center;
+}
+
+/* SCANNER BOX */
+.scanner-box {
+    width: 320px;
+    margin: auto;
+    background-color: #1e293b;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+}
+
+/* UPLOAD BUTTON */
+.upload-box {
+    margin-top: 20px;
+}
+
+/* CENTER LAYOUT */
+.scanner-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+}
+
+/* CARD */
+.scanner-card {
+    background: #1e293b;
+    padding: 40px;
+    border-radius: 16px;
+    width: 420px;
+    box-shadow: 0 0 40px rgba(59, 130, 246, 0.15);
+    text-align: center;
+    transition: 0.3s ease;
+}
+
+.scanner-card:hover {
+    box-shadow: 0 0 50px rgba(59, 130, 246, 0.25);
+}
+
+/* TITLE */
+.scanner-title {
+    margin-bottom: 25px;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+/* Scanner reader container styling */
+#reader {
+    min-height: 250px;
+    background-color: #0f172a;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+
+
+.result-box {
+    background: #0f172a;
+    padding: 15px;
+    border-radius: 10px;
+    word-wrap: break-word;
+    font-size: 14px;
+    border: 1px solid #334155;
+}
+
+/* Hide built-in html5-qrcode file scan link (we use our own button) */
+/* note: the file scan option is disabled via JS config, so this may not be necessary */
+#reader a{
+    display:none !important;
+}
+
+/* Style camera selector inside scanner */
+#reader select {
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #1e293b;
+    color: #f1f5f9;
+    border: 1px solid #334155;
+    margin-top: 10px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Upload button styling */
+.upload-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background-color: #3b82f6;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.upload-btn:hover {
+    background-color: #2563eb;
+}
+
+/* custom scan controls container */
+.scan-controls {
+    margin-top: 15px;
+}
+
+/* placeholder icon when scanner inactive */
+.scanner-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 250px;
+    color: #f1f5f9;
+    font-size: 80px;
+    width: 100%;
+}
+
+/* hide html5-qrcode's built-in start/stop buttons and any other controls it injects */
+#reader .html5-qrcode-button-start,
+#reader .html5-qrcode-button-stop,
+#reader button,
+#reader input[type="button"] {
+    display: none !important;
+}
+
+/* toggle button color when scanner is active */
+.scan-controls .upload-btn.active {
+    background-color: #ef4444; /* red */
+}
+.scan-controls .upload-btn.active:hover {
+    background-color: #dc2626;
+}
+
+
+/* LARGE CARD GRID - display cards horizontally */
+.qr-options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+    margin: 50px auto;
+    padding: 20px;
+}
+
+/* LARGE CARD STYLE - keep it simple for now */
+.qr-card-lg {
+    background: #1e293b;
+    border-radius: 12px;
+    width: 250px;
+    padding: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    text-align: center;
+    border: 1px solid #334155;
+}
+
+.qr-card-lg:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(59,130,246,0.3);
+    border-color: #3b82f6;
+}
+
+/* ICON CONTAINER */
+.card-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3b82f6, #22d3ee);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin: 0 auto 15px;
+}
+
+/* CARD BODY */
+.card-body h3 {
+    margin: 0 0 10px 0;
+    font-size: 18px;
+    color: #f1f5f9;
+}
+
+.card-body p {
+    margin: 0;
+    font-size: 13px;
+    color: #94a3b8;
+    line-height: 1.4;
+    opacity: 0;
+    max-height: 0;
+    transition: opacity 0.3s, max-height 0.3s;
+}
+
+.qr-card-lg:hover .card-body p {
+    opacity: 1;
+    max-height: 80px;
+}
+
+/* FORM LAYOUT */
+.qr-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+}
+
+/* FORM GROUP */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    width: 100%;
+}
+
+/* LABEL */
+.form-group label {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+}
+
+/* TEXTAREA */
+.qr-form textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #f1f5f9;
+    font-size: 14px;
+    resize: none;
+}
+
+/* FILE INPUT */
+.qr-form input[type="file"] {
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #f1f5f9;
+}
+
+/* GENERATE BUTTON */
+.generate-btn {
+    align-self: center;
+    margin-top: 10px;
+}
+
+/* RESULT SECTION */
+.qr-result {
+    margin-top: 30px;
+    text-align: center;
+}
+
+/* QR IMAGE BOX */
+.qr-image-box {
+    display: flex;
+    justify-content: center;
+    margin: 15px 0;
+}
+
+/* QR IMAGE */
+.qr-image-box img {
+    width: 220px;
+    background: white;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+/* DOWNLOAD BUTTON */
+.download-btn {
+    margin-top: 10px;
+}
+
+

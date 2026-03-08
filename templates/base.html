@@ -1,0 +1,395 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Buddy</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/text.css' %}">
+    <link rel="stylesheet" href="{% static 'css/wifi.css' %}">
+    <link rel="stylesheet" href="{% static 'css/personal.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+/* ══════════════════════════════════
+   NAVBAR
+══════════════════════════════════ */
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    height: 60px;
+    background: #080e1a;
+    border-bottom: 1px solid #111e30;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    font-family: 'DM Sans', sans-serif;
+}
+
+/* Logo */
+.navbar .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: #22d3ee;
+    letter-spacing: -0.3px;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+/* Center nav links */
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-links a {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #4e6080;
+    text-decoration: none;
+    transition: color 0.2s, background 0.2s;
+}
+
+.nav-links a:hover { color: #94a3b8; background: rgba(255,255,255,0.04); }
+.nav-links a.active { color: #f1f5f9; background: rgba(255,255,255,0.06); }
+.nav-links a i { font-size: 12px; }
+
+/* Right side */
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+/* ── Profile avatar button ── */
+.profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid #1a2840;
+    border-radius: 40px;
+    padding: 5px 12px 5px 6px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+}
+
+.profile-btn:hover {
+    border-color: rgba(34,211,238,0.3);
+    background: rgba(34,211,238,0.05);
+}
+
+/* Avatar circle — initials */
+.profile-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22d3ee, #3b82f6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    flex-shrink: 0;
+    text-transform: uppercase;
+}
+
+.profile-username {
+    font-size: 13px;
+    font-weight: 500;
+    color: #cbd5e1;
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-chevron {
+    font-size: 9px;
+    color: #3b5478;
+    transition: transform 0.2s;
+}
+
+.profile-btn.open .profile-chevron {
+    transform: rotate(180deg);
+}
+
+/* ── Dropdown ── */
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 220px;
+    background: #0d1829;
+    border: 1px solid #1a2840;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 999;
+}
+
+.profile-dropdown.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: all;
+}
+
+/* Dropdown header */
+.dropdown-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid #111e30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dropdown-header .dh-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22d3ee, #3b82f6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.dropdown-header .dh-info { display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+
+.dh-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dh-role {
+    font-size: 10px;
+    color: #3b5478;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+}
+
+/* Dropdown items */
+.dropdown-section {
+    padding: 6px;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #64748b;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    width: 100%;
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    text-align: left;
+}
+
+.dropdown-item:hover {
+    background: rgba(255,255,255,0.04);
+    color: #cbd5e1;
+}
+
+.dropdown-item i {
+    width: 16px;
+    font-size: 13px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.dropdown-item.danger { color: #64748b; }
+.dropdown-item.danger:hover { background: rgba(239,68,68,0.08); color: #ef4444; }
+
+.dropdown-divider {
+    height: 1px;
+    background: #111e30;
+    margin: 0 6px;
+}
+
+/* Admin badge inside dropdown */
+.admin-badge {
+    margin-left: auto;
+    font-size: 9px;
+    padding: 2px 7px;
+    background: rgba(167,139,250,0.12);
+    color: #a78bfa;
+    border-radius: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <!-- Logo -->
+        <div class="logo">QR Buddy</div>
+
+        <!-- Center links -->
+        <ul class="nav-links">
+            <li>
+                <a href="{% url 'home' %}"
+                   class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                    <i class="fas fa-camera"></i> Scan
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'select_qr_type' %}"
+                   class="{% if 'create' in request.path %}active{% endif %}">
+                    <i class="fas fa-qrcode"></i> Create QR
+                </a>
+            </li>
+        </ul>
+
+        <!-- Right side -->
+        <div class="nav-right">
+            {% if request.user.is_authenticated %}
+
+            <!-- Profile pill + dropdown wrapper -->
+            <div style="position:relative;">
+                <div class="profile-btn" id="profileBtn">
+                    <div class="profile-avatar">
+                        {{ request.user.username|slice:":2" }}
+                    </div>
+                    <span class="profile-username">{{ request.user.username }}</span>
+                    <i class="fas fa-chevron-down profile-chevron"></i>
+                </div>
+
+                <!-- Dropdown menu -->
+                <div class="profile-dropdown" id="profileDropdown">
+
+                    <!-- Header -->
+                    <div class="dropdown-header">
+                        <div class="dh-avatar">{{ request.user.username|slice:":2" }}</div>
+                        <div class="dh-info">
+                            <span class="dh-name">{{ request.user.username }}</span>
+                            <span class="dh-role">
+                                {% if request.user.is_superuser %}Superuser
+                                {% elif request.user.is_staff %}Staff
+                                {% else %}Member{% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-section">
+
+                        <!-- History -->
+                        <a class="dropdown-item" href="{% url 'audit_trail' %}">
+                            <i class="fas fa-clock-rotate-left"></i>
+                            History
+                        </a>
+
+                        <!-- Audit trail (admin only) -->
+                        {% if request.user.is_staff or request.user.is_superuser %}
+                        <a class="dropdown-item" href="{% url 'audit_trail' %}">
+                            <i class="fas fa-shield-halved"></i>
+                            Audit Trail
+                            <span class="admin-badge">Admin</span>
+                        </a>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <!-- Logout -->
+                        <form method="POST" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item danger">
+                                <i class="fas fa-arrow-right-from-bracket"></i>
+                                Log out
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+
+            {% else %}
+            <!-- Not logged in -->
+            <a href="{% url 'login' %}" style="
+                padding: 7px 16px;
+                background: linear-gradient(135deg, #22d3ee, #3b82f6);
+                border-radius: 8px;
+                font-size: 13px;
+                font-weight: 600;
+                color: white;
+                text-decoration: none;
+                font-family: 'DM Sans', sans-serif;
+            ">Log in</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+<script>
+// Profile dropdown toggle
+const profileBtn      = document.getElementById('profileBtn');
+const profileDropdown = document.getElementById('profileDropdown');
+
+if (profileBtn && profileDropdown) {
+    profileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = profileDropdown.classList.contains('open');
+        profileDropdown.classList.toggle('open', !isOpen);
+        profileBtn.classList.toggle('open', !isOpen);
+    });
+
+    // Close on outside click
+    document.addEventListener('click', () => {
+        profileDropdown.classList.remove('open');
+        profileBtn.classList.remove('open');
+    });
+
+    // Prevent dropdown clicks from closing it
+    profileDropdown.addEventListener('click', (e) => e.stopPropagation());
+}
+</script>
+
+</body>
+</html>

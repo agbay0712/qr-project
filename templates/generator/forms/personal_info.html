@@ -1,0 +1,578 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="qr-page">
+  <div class="qr-layout qr-layout--wide">
+
+    <!-- ── LEFT: Form ── -->
+    <div class="qr-panel">
+      <h2 class="qr-panel-title">
+        <i class="fa-solid fa-address-card" style="color:#22d3ee;font-size:22px;vertical-align:middle;margin-right:8px"></i>
+        My Personal QR
+      </h2>
+      <p class="qr-panel-sub">Generate a scannable contact card — share your info instantly.</p>
+
+      <div class="qr-form">
+
+        <!-- ── Profile Photo Uploader ── -->
+        <div class="profile-upload-section">
+          <div class="profile-uploader" id="profileUploader">
+            <input type="file" id="profileInput" accept="image/*">
+            <div class="profile-avatar" id="profileAvatar">
+              <i class="fa-solid fa-user profile-placeholder-icon" id="profilePlaceholderIcon"></i>
+              <img id="profilePreview" src="" alt="Profile" style="display:none">
+            </div>
+            <div class="profile-upload-hint">
+              <span class="profile-upload-label">Upload Photo</span>
+              <span class="profile-upload-sub">PNG, JPG · optional</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Two-column fields ── -->
+        <div class="fields-grid">
+
+          <div class="form-field">
+            <label>Full Name <span class="required-badge">Required</span></label>
+            <div class="text-input-wrap">
+              <i class="fa-solid fa-user input-icon"></i>
+              <input type="text" id="nameInput" placeholder="Juan dela Cruz" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Phone</label>
+            <div class="text-input-wrap">
+              <i class="fa-solid fa-phone input-icon"></i>
+              <input type="text" id="phoneInput" placeholder="+63 912 345 6789" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Email</label>
+            <div class="text-input-wrap">
+              <i class="fa-solid fa-envelope input-icon"></i>
+              <input type="email" id="emailInput" placeholder="you@email.com" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Company / Organization <span class="optional-badge">Optional</span></label>
+            <div class="text-input-wrap">
+              <i class="fa-solid fa-building input-icon"></i>
+              <input type="text" id="companyInput" placeholder="Acme Corp" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Website <span class="optional-badge">Optional</span></label>
+            <div class="text-input-wrap">
+              <i class="fa-solid fa-globe input-icon"></i>
+              <input type="text" id="websiteInput" placeholder="https://yoursite.com" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Address <span class="optional-badge">Optional</span></label>
+            <div class="text-input-wrap">
+              <i class="fa-solid fa-location-dot input-icon"></i>
+              <input type="text" id="addressInput" placeholder="City, Country" autocomplete="off">
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Note (full width) -->
+        <div class="form-field">
+          <label>Note <span class="optional-badge">Optional</span></label>
+          <div class="textarea-wrap">
+            <i class="fa-solid fa-note-sticky input-icon" style="align-self:flex-start;margin-top:14px"></i>
+            <textarea id="noteInput" placeholder="A short bio or message..." rows="3"></textarea>
+          </div>
+        </div>
+
+        <!-- QR Logo -->
+        <div class="form-field">
+          <label>QR Logo <span class="optional-badge">Optional</span></label>
+          <div class="logo-drop-zone" id="dropZone">
+            <input type="file" id="logoInput" accept="image/*">
+            <div class="logo-drop-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <p id="dropText">Drag & Drop logo here</p>
+            <span id="dropSub">or click to browse · PNG, JPG, SVG</span>
+          </div>
+        </div>
+
+        <!-- Color pickers -->
+        <div class="color-row">
+          <div class="color-field">
+            <label>QR Color</label>
+            <div class="color-input-wrap" id="fgWrap" onclick="document.getElementById('fgPicker').click()">
+              <div class="color-swatch" id="fgSwatch" style="background:#000000"></div>
+              <span class="color-hex" id="fgHex">#000000</span>
+              <input type="color" id="fgPicker" value="#000000">
+            </div>
+            <div class="preset-swatches" id="fgPresets">
+              <div class="preset-dot active" data-color="#000000" style="background:#000000" title="Black"></div>
+              <div class="preset-dot" data-color="#1e3a5f" style="background:#1e3a5f" title="Navy"></div>
+              <div class="preset-dot" data-color="#7c3aed" style="background:#7c3aed" title="Purple"></div>
+              <div class="preset-dot" data-color="#b91c1c" style="background:#b91c1c" title="Red"></div>
+              <div class="preset-dot" data-color="#065f46" style="background:#065f46" title="Green"></div>
+              <div class="preset-dot" data-color="#92400e" style="background:#92400e" title="Brown"></div>
+            </div>
+          </div>
+          <div class="color-field">
+            <label>Background</label>
+            <div class="color-input-wrap" id="bgWrap" onclick="document.getElementById('bgPicker').click()">
+              <div class="color-swatch" id="bgSwatch" style="background:#ffffff"></div>
+              <span class="color-hex" id="bgHex">#ffffff</span>
+              <input type="color" id="bgPicker" value="#ffffff">
+            </div>
+            <div class="preset-swatches" id="bgPresets">
+              <div class="preset-dot active" data-color="#ffffff" style="background:#ffffff;border-color:#334155" title="White"></div>
+              <div class="preset-dot" data-color="#fef3c7" style="background:#fef3c7" title="Cream"></div>
+              <div class="preset-dot" data-color="#dbeafe" style="background:#dbeafe" title="Light Blue"></div>
+              <div class="preset-dot" data-color="#f0fdf4" style="background:#f0fdf4" title="Mint"></div>
+              <div class="preset-dot" data-color="#fce7f3" style="background:#fce7f3" title="Pink"></div>
+              <div class="preset-dot" data-color="#1e293b" style="background:#1e293b" title="Dark"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lock notice -->
+        <div class="lock-indicator" id="lockIndicator">
+          <i class="fa-solid fa-lock" style="font-size:12px"></i>
+          QR is locked — click Edit to make changes
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-finish" id="btnFinish" disabled>
+            <i class="fa-solid fa-check" id="btnFinishIcon"></i>
+            <span id="btnFinishText">Finish</span>
+          </button>
+          <button type="button" class="btn-edit" id="btnEdit">
+            <i class="fa-solid fa-pen"></i>
+            Edit
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── RIGHT: Phone Mockup ── -->
+    <div class="phone-preview">
+
+      <div class="phone-shell">
+        <div class="phone-notch"></div>
+
+        <div class="phone-screen phone-screen--contact">
+          <span class="phone-screen-label">Live Preview</span>
+
+          <!-- Contact card inside phone -->
+          <div class="contact-card-preview" id="contactCardPreview" style="display:none">
+            <div class="contact-card-avatar" id="cardAvatar">
+              <i class="fa-solid fa-user" id="cardAvatarIcon"></i>
+              <img id="cardAvatarImg" src="" alt="" style="display:none">
+            </div>
+            <div class="contact-card-name" id="cardName">—</div>
+            <div class="contact-card-company" id="cardCompany"></div>
+            <div class="contact-card-details" id="cardDetails"></div>
+          </div>
+
+          <!-- QR placeholder -->
+          <div class="qr-placeholder" id="qrPlaceholder">
+            <i class="fa-solid fa-address-card"></i>
+            <span>Fill in your name<br>to preview</span>
+          </div>
+
+          <!-- QR preview -->
+          <div class="qr-preview-wrap" id="qrPreviewWrap" style="display:none">
+            <img id="phoneQrImg" src="" alt="QR Preview">
+          </div>
+
+          <div class="phone-status-dot" id="statusDot"></div>
+        </div>
+
+        <div class="phone-home-bar"></div>
+      </div>
+
+      <!-- Toggle between card view and QR view -->
+      <div class="preview-toggle" id="previewToggle" style="display:none">
+        <button class="toggle-btn active" id="toggleCard" data-view="card">
+          <i class="fa-solid fa-address-card"></i> Card
+        </button>
+        <button class="toggle-btn" id="toggleQr" data-view="qr">
+          <i class="fa-solid fa-qrcode"></i> QR
+        </button>
+      </div>
+
+      <!-- Download area -->
+      <div class="download-area" id="downloadArea">
+        <div class="finished-badge">
+          <i class="fa-solid fa-circle-check"></i> QR Code ready
+        </div>
+        <a id="btnDownload" href="#" download="contact-qrcode.png" class="btn-download">
+          <i class="fa-solid fa-download"></i> Download QR
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── Elements ──
+  const nameInput     = document.getElementById('nameInput');
+  const phoneEl       = document.getElementById('phoneInput');
+  const emailInput    = document.getElementById('emailInput');
+  const companyInput  = document.getElementById('companyInput');
+  const websiteInput  = document.getElementById('websiteInput');
+  const addressInput  = document.getElementById('addressInput');
+  const noteInput     = document.getElementById('noteInput');
+  const logoInput     = document.getElementById('logoInput');
+  const profileInput  = document.getElementById('profileInput');
+  const dropZone      = document.getElementById('dropZone');
+  const dropText      = document.getElementById('dropText');
+  const dropSub       = document.getElementById('dropSub');
+  const btnFinish     = document.getElementById('btnFinish');
+  const btnFinishIcon = document.getElementById('btnFinishIcon');
+  const btnFinishText = document.getElementById('btnFinishText');
+  const btnEdit       = document.getElementById('btnEdit');
+  const lockIndicator = document.getElementById('lockIndicator');
+  const qrPlaceholder = document.getElementById('qrPlaceholder');
+  const qrPreviewWrap = document.getElementById('qrPreviewWrap');
+  const phoneQrImg    = document.getElementById('phoneQrImg');
+  const statusDot     = document.getElementById('statusDot');
+  const downloadArea  = document.getElementById('downloadArea');
+  const btnDownload   = document.getElementById('btnDownload');
+  const fgPicker      = document.getElementById('fgPicker');
+  const bgPicker      = document.getElementById('bgPicker');
+  const fgSwatch      = document.getElementById('fgSwatch');
+  const bgSwatch      = document.getElementById('bgSwatch');
+  const fgHex         = document.getElementById('fgHex');
+  const bgHex         = document.getElementById('bgHex');
+  const fgWrap        = document.getElementById('fgWrap');
+  const bgWrap        = document.getElementById('bgWrap');
+
+  // Card preview elements
+  const contactCardPreview = document.getElementById('contactCardPreview');
+  const cardAvatar         = document.getElementById('cardAvatar');
+  const cardAvatarIcon     = document.getElementById('cardAvatarIcon');
+  const cardAvatarImg      = document.getElementById('cardAvatarImg');
+  const cardName           = document.getElementById('cardName');
+  const cardCompany        = document.getElementById('cardCompany');
+  const cardDetails        = document.getElementById('cardDetails');
+  const previewToggle      = document.getElementById('previewToggle');
+
+  let isLocked      = false;
+  let debounceTimer = null;
+  let currentQrData = null;
+  let isLoading     = false;
+  let profileBase64 = null; // base64 of profile photo
+  let currentView   = 'card'; // 'card' or 'qr'
+
+  // ── Profile photo uploader ──
+  const profileUploader  = document.getElementById('profileUploader');
+  const profileAvatar    = document.getElementById('profileAvatar');
+  const profilePreview   = document.getElementById('profilePreview');
+  const profilePlaceholder = document.getElementById('profilePlaceholderIcon');
+
+  profileInput.addEventListener('change', () => {
+    const file = profileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      profileBase64 = e.target.result; // data URL
+      profilePreview.src = profileBase64;
+      profilePreview.style.display = 'block';
+      profilePlaceholder.style.display = 'none';
+      profileAvatar.classList.add('has-photo');
+      // Update card avatar
+      cardAvatarImg.src = profileBase64;
+      cardAvatarImg.style.display = 'block';
+      cardAvatarIcon.style.display = 'none';
+      cardAvatar.classList.add('has-photo');
+      if (!isLocked && nameInput.value.trim()) {
+        clearTimeout(debounceTimer);
+        fetchQR();
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ── Update the card preview inside phone ──
+  function updateCardPreview() {
+    const name    = nameInput.value.trim();
+    const company = companyInput.value.trim();
+
+    if (!name) {
+      contactCardPreview.style.display = 'none';
+      if (currentView === 'card') {
+        qrPlaceholder.style.display = 'flex';
+        qrPreviewWrap.style.display = 'none';
+      }
+      previewToggle.style.display = 'none';
+      return;
+    }
+
+    contactCardPreview.style.display = 'flex';
+    previewToggle.style.display = 'flex';
+
+    cardName.textContent    = name;
+    cardCompany.textContent = company;
+    cardCompany.style.display = company ? 'block' : 'none';
+
+    // Build detail lines
+    const details = [];
+    if (phoneEl.value.trim())   details.push(`<i class="fa-solid fa-phone"></i> ${phoneEl.value.trim()}`);
+    if (emailInput.value.trim()) details.push(`<i class="fa-solid fa-envelope"></i> ${emailInput.value.trim()}`);
+    if (websiteInput.value.trim()) details.push(`<i class="fa-solid fa-globe"></i> ${websiteInput.value.trim()}`);
+    cardDetails.innerHTML = details.join('');
+
+    if (currentView === 'card') {
+      qrPlaceholder.style.display = 'none';
+      qrPreviewWrap.style.display = 'none';
+    }
+  }
+
+  // ── Toggle card / QR view ──
+  document.getElementById('toggleCard').addEventListener('click', () => {
+    currentView = 'card';
+    document.getElementById('toggleCard').classList.add('active');
+    document.getElementById('toggleQr').classList.remove('active');
+    contactCardPreview.style.display = 'flex';
+    qrPreviewWrap.style.display = 'none';
+    qrPlaceholder.style.display = 'none';
+  });
+
+  document.getElementById('toggleQr').addEventListener('click', () => {
+    currentView = 'qr';
+    document.getElementById('toggleCard').classList.remove('active');
+    document.getElementById('toggleQr').classList.add('active');
+    contactCardPreview.style.display = 'none';
+    if (currentQrData) {
+      qrPreviewWrap.style.display = 'block';
+      qrPlaceholder.style.display = 'none';
+    } else {
+      qrPlaceholder.style.display = 'flex';
+    }
+  });
+
+  // ── Show / clear QR ──
+  function showQR(src) {
+    phoneQrImg.src = src;
+    currentQrData  = src;
+    statusDot.classList.add('active');
+    btnFinish.disabled = false;
+    if (currentView === 'qr') {
+      qrPlaceholder.style.display = 'none';
+      qrPreviewWrap.style.display = 'block';
+      qrPreviewWrap.style.background = bgPicker.value;
+      qrPreviewWrap.classList.remove('pulse');
+      void qrPreviewWrap.offsetWidth;
+      qrPreviewWrap.classList.add('pulse');
+    }
+  }
+
+  function clearQR() {
+    statusDot.classList.remove('active');
+    btnFinish.disabled = true;
+    currentQrData = null;
+    if (currentView === 'qr') {
+      qrPreviewWrap.style.display = 'none';
+      qrPlaceholder.style.display = 'flex';
+    }
+  }
+
+  function setLoading(state) {
+    isLoading = state;
+    if (state) {
+      btnFinishIcon.className   = 'fa-solid fa-spinner fa-spin';
+      btnFinishText.textContent = 'Generating...';
+      btnFinish.disabled = true;
+    } else {
+      btnFinishIcon.className   = 'fa-solid fa-check';
+      btnFinishText.textContent = 'Finish';
+      btnFinish.disabled = !currentQrData;
+    }
+  }
+
+  // ── Fetch QR from Django ──
+  async function fetchQR() {
+    const name = nameInput.value.trim();
+    if (!name) { clearQR(); return; }
+
+    setLoading(true);
+
+    const fd = new FormData();
+    fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    fd.append('qr_type',  'personal_info');
+    fd.append('name',     name);
+    fd.append('phone',    phoneEl.value.trim());
+    fd.append('email',    emailInput.value.trim());
+    fd.append('company',  companyInput.value.trim());
+    fd.append('website',  websiteInput.value.trim());
+    fd.append('address',  addressInput.value.trim());
+    fd.append('note',     noteInput.value.trim());
+    fd.append('fg_color', fgPicker.value);
+    fd.append('bg_color', bgPicker.value);
+    if (logoInput.files.length > 0)   fd.append('logo', logoInput.files[0]);
+    // Note: profile photo is UI-only and is NOT sent to the backend.
+    // QR codes cannot encode image data — the photo only shows in the card preview.
+
+    try {
+      const res  = await fetch('{% url "qr_preview" %}', { method: 'POST', body: fd });
+      const data = await res.json();
+      data.qr_image ? showQR(data.qr_image) : clearQR();
+    } catch (err) {
+      console.error('Personal QR fetch failed:', err);
+      clearQR();
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // ── Live input on all text fields ──
+  const allInputs = [nameInput, phoneEl, emailInput, companyInput, websiteInput, addressInput, noteInput];
+  allInputs.forEach(el => {
+    el.addEventListener('input', () => {
+      updateCardPreview();
+      if (isLocked) return;
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(fetchQR, 400);
+    });
+  });
+
+  // ── Logo upload ──
+  logoInput.addEventListener('change', () => {
+    if (logoInput.files.length > 0) {
+      dropZone.classList.add('has-file');
+      dropText.textContent = logoInput.files[0].name;
+      dropSub.textContent  = 'Click to change';
+      dropZone.querySelector('i').className = 'fa-solid fa-circle-check';
+      if (!isLocked && nameInput.value.trim()) { clearTimeout(debounceTimer); fetchQR(); }
+    }
+  });
+
+  // ── Color pickers ──
+  function syncColor(picker, swatch, hexLabel, presetGroup) {
+    const val = picker.value;
+    swatch.style.background = val;
+    hexLabel.textContent = val.toUpperCase();
+    presetGroup.querySelectorAll('.preset-dot').forEach(dot => {
+      dot.classList.toggle('active', dot.dataset.color.toLowerCase() === val.toLowerCase());
+    });
+    if (!isLocked && nameInput.value.trim()) {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(fetchQR, 300);
+    }
+  }
+
+  fgPicker.addEventListener('input', () => syncColor(fgPicker, fgSwatch, fgHex, document.getElementById('fgPresets')));
+  bgPicker.addEventListener('input', () => syncColor(bgPicker, bgSwatch, bgHex, document.getElementById('bgPresets')));
+
+  document.getElementById('fgPresets').addEventListener('click', e => {
+    const dot = e.target.closest('.preset-dot');
+    if (!dot || isLocked) return;
+    fgPicker.value = dot.dataset.color;
+    syncColor(fgPicker, fgSwatch, fgHex, document.getElementById('fgPresets'));
+  });
+
+  document.getElementById('bgPresets').addEventListener('click', e => {
+    const dot = e.target.closest('.preset-dot');
+    if (!dot || isLocked) return;
+    bgPicker.value = dot.dataset.color;
+    syncColor(bgPicker, bgSwatch, bgHex, document.getElementById('bgPresets'));
+  });
+
+  // ── Lock / Unlock helpers ──
+  function lockAll() {
+    allInputs.forEach(el => el.disabled = true);
+    dropZone.classList.add('disabled');
+    fgWrap.classList.add('disabled');
+    bgWrap.classList.add('disabled');
+    document.getElementById('profileUploader').style.pointerEvents = 'none';
+    document.getElementById('profileUploader').style.opacity = '0.5';
+    ['fgPresets','bgPresets'].forEach(id => {
+      const el = document.getElementById(id);
+      el.style.pointerEvents = 'none';
+      el.style.opacity = '0.4';
+    });
+  }
+
+  function unlockAll() {
+    allInputs.forEach(el => el.disabled = false);
+    dropZone.classList.remove('disabled');
+    fgWrap.classList.remove('disabled');
+    bgWrap.classList.remove('disabled');
+    document.getElementById('profileUploader').style.pointerEvents = '';
+    document.getElementById('profileUploader').style.opacity = '';
+    ['fgPresets','bgPresets'].forEach(id => {
+      const el = document.getElementById(id);
+      el.style.pointerEvents = '';
+      el.style.opacity = '';
+    });
+  }
+
+  // ── Save to DB via create_qr ──
+  async function saveQR() {
+    const fd = new FormData();
+    fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    fd.append('name',     nameInput.value.trim());
+    fd.append('phone',    phoneEl.value.trim());
+    fd.append('email',    emailInput.value.trim());
+    fd.append('company',  companyInput.value.trim());
+    fd.append('website',  websiteInput.value.trim());
+    fd.append('address',  addressInput.value.trim());
+    fd.append('note',     noteInput.value.trim());
+    fd.append('fg_color', fgPicker.value);
+    fd.append('bg_color', bgPicker.value);
+    if (logoInput.files.length > 0) fd.append('logo', logoInput.files[0]);
+
+    await fetch('{% url "create_qr" "personal_info" %}', { method: 'POST', body: fd });
+  }
+
+  // ── Finish ──
+  btnFinish.addEventListener('click', async () => {
+    if (!nameInput.value.trim() || isLoading) return;
+    await fetchQR();
+
+    // Save to database + trigger audit log
+    await saveQR();
+
+    isLocked = true;
+    lockAll();
+    lockIndicator.classList.add('visible');
+    btnFinish.style.display = 'none';
+    btnEdit.classList.add('visible');
+    if (currentQrData) btnDownload.href = currentQrData;
+    downloadArea.classList.add('visible');
+  });
+
+  // ── Edit ──
+  btnEdit.addEventListener('click', () => {
+    isLocked = false;
+    unlockAll();
+    lockIndicator.classList.remove('visible');
+    btnFinish.style.display = '';
+    btnEdit.classList.remove('visible');
+    downloadArea.classList.remove('visible');
+    nameInput.focus();
+  });
+
+  // ── Drag & drop ──
+  dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length > 0) {
+      const dt = new DataTransfer();
+      dt.items.add(e.dataTransfer.files[0]);
+      logoInput.files = dt.files;
+      logoInput.dispatchEvent(new Event('change'));
+    }
+  });
+</script>
+
+{% endblock %}
